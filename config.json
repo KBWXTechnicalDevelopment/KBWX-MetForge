@@ -1,0 +1,10 @@
+{
+  "obsHost": "localhost",
+  "obsPort": 4455,
+  "graphicsPort": 5590,
+  "lastLocation": "Lincoln, NE",
+  "workerUrl": "",
+  "networkSkipped": true,
+  "encryptedToken": null,
+  "profile": null
+}

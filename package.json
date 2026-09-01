@@ -1,0 +1,46 @@
+{
+  "name": "kbwx-metforge-studio",
+  "productName": "KBWX MetForge Studio",
+  "version": "1.3.0",
+  "description": "Desktop weather broadcast controller with live OBS integration, powered by NOAA/NWS data.",
+  "main": "main.js",
+  "author": "Kayleb Buesing Weather Group of Severe Weather Coverage",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "ws": "^8.21.3",
+    "extract-zip": "^2.0.1"
+  },
+  "build": {
+    "appId": "com.kbwx.metforgestudio",
+    "productName": "KBWX MetForge Studio",
+    "copyright": "Copyright © 2026 Kayleb Buesing Weather Group of Severe Weather Coverage",
+    "asar": false,
+    "files": [
+      "**/*",
+      "!**/*.md"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "legalTrademarks": "Kayleb Buesing Weather Group of Severe Weather Coverage",
+      "sign": "build/sign.js"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "createDesktopShortcut": true
+    }
+  }
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KBWX MetForge Studio — Controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="controller.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand"><img src="logo.png" class="brand-icon" alt=""><span class="tally" id="tally"></span> KBWX <span class="accent">MetForge</span> <span class="sub">STUDIO</span> <span class="build-tag">v1.3.0</span></div>
+    <div class="topbar-actions">
+      <button class="pill-btn" id="btnOnAir">ON AIR</button>
+      <span class="clients mono" id="clientCount">0 sources connected</span>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- LEFT COLUMN -->
+    <div class="col">
+
+      <section class="card">
+        <h2>Location</h2>
+        <div class="field-row">
+          <input type="text" id="locationInput" placeholder="City, State (e.g. Lincoln, NE)">
+          <button class="btn" id="btnLookup">Fetch Weather</button>
+        </div>
+        <div class="hint" id="locationStatus">Data source: api.weather.gov (NOAA/NWS). Location lookup via Open-Meteo geocoding.</div>
+        <div class="summary" id="weatherSummary" style="display:none;">
+          <div class="summary-temp mono" id="sumTemp">--°</div>
+          <div class="summary-meta">
+            <div id="sumDesc">—</div>
+            <div class="muted" id="sumLoc">—</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>On-Air Graphic</h2>
+        <div class="hint" style="margin-bottom:14px;">Which modules are on screen, and where, is controlled from the Layout Editor in the preview panel — this section just edits their text content.</div>
+
+        <div class="field">
+          <label>Chyron headline</label>
+          <input type="text" id="inHeadline" value="Good afternoon — here is your forecast">
+        </div>
+        <div class="field">
+          <label>Chyron subhead</label>
+          <input type="text" id="inSub" value="Chief Meteorologist">
+        </div>
+        <div class="field">
+          <label>Sponsor / bottom-right label</label>
+          <input type="text" id="inSponsor" value="KBWX MetForge Studio">
+        </div>
+        <div class="field">
+          <label>Ticker items (one per line)</label>
+          <textarea id="inTicker">Local forecast updating…</textarea>
+        </div>
+        <div class="field-row">
+          <button class="btn primary" id="btnApply">Apply to Broadcast</button>
+          <button class="btn danger" id="btnBreaking">⚠ Trigger Alert Flash</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- MIDDLE COLUMN: PREVIEW -->
+    <div class="col col-preview">
+      <section class="card preview-card">
+        <h2>Live Preview <span class="muted mono" id="previewUrl"></span></h2>
+        <div class="preview-toolbar">
+          <button class="btn primary" id="btnEditLayout">✏ Edit Broadcast Layout</button>
+          <span class="hint">OBS always shows the clean version — editing only appears here.</span>
+        </div>
+        <div class="preview-frame">
+          <iframe id="previewIframe" src=""></iframe>
+        </div>
+        <div class="hint">This is exactly what the OBS Browser Source will render. Point OBS at the URL above.</div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: OBS -->
+    <div class="col">
+      <section class="card">
+        <h2>OBS Connection</h2>
+        <div class="field">
+          <label>Host</label>
+          <input type="text" id="obsHost" value="localhost">
+        </div>
+        <div class="field-row two">
+          <div class="field">
+            <label>Port</label>
+            <input type="text" id="obsPort" value="4455">
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="obsPassword" placeholder="OBS WebSocket password">
+          </div>
+        </div>
+        <div class="field-row">
+          <button class="btn primary" id="btnObsConnect">Connect to OBS</button>
+          <span class="status-dot" id="obsStatusDot"></span>
+          <span class="mono" id="obsStatusText">Not connected</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Scene &amp; Source</h2>
+        <div class="field">
+          <label>Scene</label>
+          <select id="sceneSelect"><option>Connect to OBS to load scenes</option></select>
+        </div>
+        <div class="field">
+          <label>Browser source name</label>
+          <input type="text" id="sourceName" value="Weather Graphic">
+        </div>
+        <div class="field-row wrap">
+          <button class="btn" id="btnEnsureSource">Add/Update Source in Scene</button>
+          <button class="btn" id="btnSwitchScene">Switch Program to Scene</button>
+          <button class="btn" id="btnRefreshSource">Refresh Source</button>
+        </div>
+        <div class="hint">"Add/Update" creates the browser source pointed at the local graphics server if it doesn't exist yet, sized 1920×1080.</div>
+      </section>
+
+      <section class="card" id="networkCard">
+        <h2>Network — Chat &amp; Co-Run</h2>
+
+        <div id="networkSignedOut">
+          <div class="hint" style="margin-bottom:12px;">Sign in for chat and co-run control.</div>
+          <div class="field">
+            <input type="text" id="signInEmail" placeholder="you@example.com">
+          </div>
+          <div class="field-row">
+            <input type="password" id="signInPassword" placeholder="Password">
+            <button class="btn primary" id="btnGoSignIn">Sign In</button>
+          </div>
+          <div class="hint">No account yet? Use the same fields — <button class="linklike" id="btnGoRegister">create one instead</button>.</div>
+        </div>
+
+        <div id="networkSignedIn" style="display:none;">
+          <div class="identity-row">
+            <div class="identity-avatar" id="idAvatar">?</div>
+            <div class="identity-email mono" id="idEmail">—</div>
+            <span class="status-dot" id="netStatusDot" style="margin-left:auto;"></span>
+            <button class="btn" id="btnLogout">Sign Out</button>
+          </div>
+
+          <div class="field-row" style="margin-top:14px;">
+            <input type="text" id="chatTarget" placeholder="their-email@gmail.com">
+            <button class="btn" id="btnOpenChat">Open Chat</button>
+            <button class="btn danger" id="btnRequestCorun">Request Co-Run</button>
+          </div>
+
+          <div class="chat-log" id="chatLog"></div>
+          <div class="field-row">
+            <input type="text" id="chatInput" placeholder="Type a message…">
+            <button class="btn primary" id="btnSendChat">Send</button>
+          </div>
+
+          <div class="corun-banner" id="corunIncoming" style="display:none;">
+            <span id="corunIncomingText"></span>
+            <button class="btn primary" id="btnCorunAccept">Accept</button>
+            <button class="btn danger" id="btnCorunDeny">Deny</button>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <label>Controlling</label>
+            <select id="broadcastTarget"><option value="__self__">My Broadcast</option></select>
+          </div>
+          <div class="corun-banner" id="corunActiveBanner" style="display:none;">
+            <span id="corunActiveText"></span>
+            <button class="btn danger" id="btnCorunEnd">End Co-Run</button>
+          </div>
+        </div>
+
+        <details class="net-setup">
+          <summary>Network Setup</summary>
+          <div class="field">
+            <label>Cloudflare Worker URL</label>
+            <input type="text" id="setupWorkerUrl" placeholder="wss://kbwx-metforge-hub.yoursubdomain.workers.dev/ws">
+          </div>
+          <button class="btn" id="btnSaveSetup">Save Network Setup</button>
+          <div class="hint">See README.md for how to deploy the Worker — it's just <code>wrangler deploy</code>, no config needed.</div>
+        </details>
+
+        <details class="net-setup">
+          <summary>Update Source</summary>
+          <div class="field-row two">
+            <div class="field">
+              <label>GitHub owner</label>
+              <input type="text" id="updOwner" placeholder="KBWXTechnicalDevelopment">
+            </div>
+            <div class="field">
+              <label>Repo name</label>
+              <input type="text" id="updRepo" placeholder="KBWX-MetForge">
+            </div>
+          </div>
+          <div class="field">
+            <label>Branch</label>
+            <input type="text" id="updBranch" placeholder="main">
+          </div>
+          <div class="field">
+            <label>Access token (only needed for a private repo)</label>
+            <input type="password" id="updToken" placeholder="Leave blank to keep the current one">
+          </div>
+          <button class="btn" id="btnSaveUpdateSource">Save Update Source</button>
+          <div class="hint" id="updTokenHint"></div>
+        </details>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- ===== Update Notice Modal ===== -->
+  <div class="update-modal-backdrop" id="updateModalBackdrop">
+    <div class="update-modal-card">
+      <div class="update-modal-title">Software Update Notice!</div>
+      <div class="update-modal-desc" id="updateModalDesc"></div>
+      <div class="update-modal-buttons">
+        <button class="um-btn um-red" id="btnUpdateNo">NO! NOT RIGHT NOW!</button>
+        <button class="um-btn um-green" id="btnUpdateYes">Sure! Update Away!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Full-screen update phase overlay ===== -->
+  <div class="update-phase-overlay" id="updatePhaseOverlay">
+    <div class="phase-bg phase-bg-connecting" id="phaseBgConnecting"></div>
+    <div class="phase-bg phase-bg-done" id="phaseBgDone"></div>
+    <div class="phase-text phase-text-connecting" id="phaseTextConnecting">Hold on while we Connect with Crystalert...</div>
+    <div class="phase-text phase-text-updating" id="phaseTextUpdating">K.B. weather is Updating your Software for MetForge! Hang Tight!</div>
+    <div class="phase-text phase-text-done" id="phaseTextDone">We're All Done! The App will Restart in <span id="restartSeconds">5</span>!</div>
+  </div>
+
+<script src="controller.js"></script>
+</body>
+</html>

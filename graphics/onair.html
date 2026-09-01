@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KBWX MetForge Studio — On Air</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Oswald:wght@500;600;700&family=Bebas+Neue&family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="onair.css">
+</head>
+<body>
+  <!-- The OBS Browser Source URL should be plain /onair (no query string) so this
+       editor chrome never appears on air. The controller's live-preview iframe
+       toggles editing by appending ?edit=1 to its own src. -->
+
+  <div id="loadingVeil"></div>
+
+  <div class="canvas" id="canvas">
+    <svg class="skyline" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop class="sky-stop-1" offset="0%"/>
+          <stop class="sky-stop-2" offset="45%"/>
+          <stop class="sky-stop-3" offset="75%"/>
+          <stop class="sky-stop-4" offset="100%"/>
+        </linearGradient>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6d8" stop-opacity="1"/>
+          <stop offset="45%" stop-color="#ffe9a8" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#ffe9a8" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#sky)"/>
+      <circle cx="1450" cy="330" r="150" fill="url(#sunGlow)"/>
+      <g class="skyline-far" opacity="0.75">
+        <rect x="0" y="560" width="60" height="220"/><rect x="70" y="520" width="40" height="260"/>
+        <rect x="120" y="600" width="90" height="180"/><rect x="230" y="480" width="50" height="300"/>
+        <rect x="300" y="610" width="70" height="170"/><rect x="1600" y="540" width="55" height="240"/>
+        <rect x="1670" y="580" width="80" height="200"/><rect x="1770" y="500" width="45" height="280"/>
+        <rect x="1830" y="600" width="90" height="180"/>
+      </g>
+      <g class="skyline-near">
+        <rect x="10" y="650" width="80" height="200"/><rect x="100" y="600" width="55" height="250"/>
+        <rect x="165" y="700" width="120" height="150"/><rect x="300" y="560" width="65" height="290"/>
+        <rect x="375" y="660" width="100" height="190"/><rect x="600" y="700" width="140" height="150"/>
+        <rect x="755" y="640" width="60" height="210"/><rect x="830" y="690" width="150" height="160"/>
+        <rect x="1000" y="600" width="55" height="250"/><rect x="1070" y="720" width="180" height="130"/>
+        <rect x="1270" y="650" width="70" height="200"/><rect x="1430" y="710" width="130" height="140"/>
+        <rect x="1575" y="640" width="60" height="210"/><rect x="1650" y="690" width="140" height="160"/>
+        <rect x="1800" y="610" width="55" height="240"/><rect x="1865" y="700" width="55" height="150"/>
+      </g>
+      <rect x="0" y="850" width="1920" height="230" class="water"/>
+    </svg>
+    <div class="skyline-fade"></div>
+
+    <div id="modulesLayer"></div>
+  </div>
+
+  <div id="editToolbar" class="edit-toolbar">
+    <span class="edit-tag">EDIT MODE</span>
+    <div class="toolbar-btn" id="addModuleBtn">+ Add Module ▾
+      <div class="dropdown" id="addModuleDropdown"></div>
+    </div>
+    <div class="toolbar-btn" id="themeBtn">🎨 Theme</div>
+    <div class="toolbar-btn" id="resetBtn">↺ Reset Layout</div>
+    <span class="edit-hint">Drag boxes to move · corner to resize · ⚙ for options</span>
+  </div>
+
+  <div id="themePanel" class="floating-panel theme-panel">
+    <div class="panel-title">Theme</div>
+    <div class="panel-row"><label>Sky top</label><input type="color" id="thBgTop"></div>
+    <div class="panel-row"><label>Sky bottom</label><input type="color" id="thBgBottom"></div>
+    <div class="panel-row"><label>Accent</label><input type="color" id="thAccent"></div>
+    <div class="panel-row"><label>Accent 2</label><input type="color" id="thAccent2"></div>
+    <div class="panel-row"><label>Text</label><input type="color" id="thText"></div>
+    <div class="panel-row">
+      <label>Card style</label>
+      <select id="thCardStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="outline">Outline</option></select>
+    </div>
+    <div class="panel-row"><label>Opacity</label><input type="range" id="thOpacity" min="0.1" max="1" step="0.05"></div>
+    <div class="panel-row"><label>Blur</label><input type="range" id="thBlur" min="0" max="20" step="1"></div>
+    <div class="panel-row"><label>Corner radius</label><input type="range" id="thRadius" min="0" max="40" step="1"></div>
+    <div class="panel-row"><label>Glow effect</label><input type="checkbox" id="thGlow"></div>
+    <div class="panel-row"><label>Shimmer effect</label><input type="checkbox" id="thShimmer"></div>
+    <div class="panel-row">
+      <label>Display font</label>
+      <select id="thFontDisplay"><option>Archivo</option><option>Oswald</option><option>Bebas Neue</option><option>Poppins</option></select>
+    </div>
+    <div class="panel-row">
+      <label>Body font</label>
+      <select id="thFontBody"><option>Inter</option><option>Poppins</option><option>JetBrains Mono</option></select>
+    </div>
+    <button class="panel-close" id="themePanelClose">Close</button>
+  </div>
+
+  <div id="offlineBadge" class="offline-badge">STANDBY — CONTROLLER DISCONNECTED</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="onair.js"></script>
+</body>
+</html>

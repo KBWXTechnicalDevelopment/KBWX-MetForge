@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KBWX MetForge Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html, body{ width:100%; height:100%; overflow:hidden; background:#000; }
+  .layer{
+    position:absolute; inset:0; opacity:0; transition:opacity 900ms ease;
+  }
+  .layer.visible{ opacity:1; }
+
+  /* ---- Image layer ---- */
+  #imageLayer svg{ width:100%; height:100%; display:block; }
+
+  /* ---- Black layer ---- */
+  #blackLayer{ background:#000; }
+
+  /* ---- Text layer ---- */
+  #textLayer{
+    display:flex; align-items:center; justify-content:center;
+    background:#000; padding:60px;
+  }
+  #legalText{
+    max-width:1000px; text-align:center; color:#fff;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:19px; line-height:1.7;
+    letter-spacing:0.01em;
+  }
+  #brandMark{
+    position:absolute; bottom:64px; left:0; right:0; text-align:center;
+    font-family:'Archivo',sans-serif; font-weight:700; font-size:14px;
+    letter-spacing:0.25em; color:#5b6a82; text-transform:uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="layer" id="imageLayer">
+    <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skySplash" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#040A16"/>
+          <stop offset="45%" stop-color="#0B1830"/>
+          <stop offset="100%" stop-color="#173463"/>
+        </linearGradient>
+        <radialGradient id="flash" cx="60%" cy="30%" r="55%">
+          <stop offset="0%" stop-color="#bcd8ff" stop-opacity="0.55"/>
+          <stop offset="60%" stop-color="#3FC1C9" stop-opacity="0.08"/>
+          <stop offset="100%" stop-color="#3FC1C9" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#skySplash)"/>
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#flash)"/>
+      <!-- storm cloud masses -->
+      <g fill="#0d1a30" opacity="0.9">
+        <ellipse cx="380" cy="300" rx="340" ry="130"/>
+        <ellipse cx="700" cy="260" rx="300" ry="150"/>
+        <ellipse cx="1150" cy="320" rx="380" ry="140"/>
+        <ellipse cx="1550" cy="270" rx="300" ry="130"/>
+        <ellipse cx="1850" cy="340" rx="260" ry="120"/>
+      </g>
+      <g fill="#16274a" opacity="0.75">
+        <ellipse cx="500" cy="370" rx="260" ry="90"/>
+        <ellipse cx="950" cy="400" rx="320" ry="100"/>
+        <ellipse cx="1400" cy="380" rx="280" ry="90"/>
+      </g>
+      <!-- lightning bolt accent -->
+      <polygon points="980,360 900,560 960,560 890,780 1060,540 990,540 1050,360"
+        fill="#EAF6FF" opacity="0.9"/>
+      <polygon points="980,360 900,560 960,560 890,780 1060,540 990,540 1050,360"
+        fill="none" stroke="#3FC1C9" stroke-width="4" opacity="0.6"/>
+    </svg>
+  </div>
+
+  <div class="layer" id="blackLayer"></div>
+
+  <div class="layer" id="textLayer">
+    <div id="legalText">
+      THIS SOFTWARE WAS MADE BY KAYLEB BUESING AS A COLLAB WITH ISSACC WEATHER, THE USE OF THIS SOFTWARE IS FREE, AND RESELLING IS AUTHORISED SO LONG AS THERE IS NO ILLEGAL MODIFICATION OF THIS SOFTWARE WITH ILLEGAL APPS, AND/OR MALWARE, IF THIS IS FOUND OUT YOU WILL BE PLACED IN A LAWSUIT EFFECTIVE IMMEDIATELY, AND POSSIBLY RECIEVE A FINE OR JAILTIME VIA GOVERNMENT ASSOCIATIONS
+    </div>
+    <div id="brandMark">KBWX MetForge Studio</div>
+  </div>
+
+<script src="splash.js"></script>
+</body>
+</html>
